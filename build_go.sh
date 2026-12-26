@@ -2,7 +2,7 @@
 # Builds the Go benchmarks (go/*.go) into bin/go/, timing each compile
 # (bin/compile_times_go.tsv).
 cd "$(dirname "$0")"
-GO=${GO:-/home/asim/go/bin/go}
+GO=${GO:-go}
 export GOPATH="$HOME/.cache/bench-gopath" GOFLAGS=-mod=mod GO111MODULE=off
 mkdir -p bin/go
 : > bin/compile_times_go.tsv

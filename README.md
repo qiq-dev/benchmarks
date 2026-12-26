@@ -91,7 +91,7 @@ with its default `--cpu x86-64`.
 
 ```sh
 ./build_qiq.sh        # bin/qiq/*, used by all three comparisons
-./build_go.sh         # bin/go/*
+./build_go.sh         # bin/go/* (GO=/path/to/go if go isn't on your PATH)
 ./build_rust.sh       # bin/rust/* (cargo build --release)
 ./run_go.py           # writes results_go.json
 ./run_rust.py         # writes results_rust.json

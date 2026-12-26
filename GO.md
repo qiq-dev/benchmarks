@@ -7,6 +7,7 @@ printing a checksum; `run_go.py` checks that both print the same thing.
 ```sh
 ./build_qiq.sh    # builds bin/qiq/* (compile times in bin/compile_times_qiq.tsv)
 ./build_go.sh     # builds bin/go/* (compile times in bin/compile_times_go.tsv)
+                  # GO=/path/to/go ./build_go.sh if go isn't on your PATH
 ./run_go.py       # 1 warm-up + 5 timed runs each; writes results_go.json
 RUNS=10 ./run_go.py fib nbody   # more runs, or only some benchmarks
 ```
