@@ -1,0 +1,12 @@
+// sprintf and string interpolation. (Go uses fmt.Sprintf for both.)
+int total = 0;
+string sample = "";
+for (int i = 0; i < 1000000; i++) {
+    string code = sprintf("%s-%05d-%.2f", "item", i, to_double(i) / 7.0);
+    string line = f"user {i} has {i % 97} points ({code})";
+    total += len(line);
+    if (i == 123456) {
+        sample = line;
+    }
+}
+println(total, sample);

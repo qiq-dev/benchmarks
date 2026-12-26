@@ -1,0 +1,38 @@
+// Many small objects in an array: 200k particles moved, bounced off the
+// walls, and counted. (Go keeps pointers to them, as qiq's arrays hold
+// references.)
+class Particle {
+    public int hits = 0;
+    function __construct(public double x, public double y, public double vx, public double vy) {}
+}
+
+Particle[] particles = [];
+int seed = 5;
+for (int i = 0; i < 200000; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    double x = to_double(seed % 1000);
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    double y = to_double(seed % 1000);
+    particles[] = new Particle(x, y, to_double(i % 7) - 3.0, to_double(i % 5) - 2.0);
+}
+for (int step = 0; step < 200; step++) {
+    foreach (particles as p) {
+        p->x += p->vx;
+        p->y += p->vy;
+        if (p->x < 0.0 || p->x > 1000.0) {
+            p->vx = -p->vx;
+            p->hits++;
+        }
+        if (p->y < 0.0 || p->y > 1000.0) {
+            p->vy = -p->vy;
+            p->hits++;
+        }
+    }
+}
+int hits = 0;
+double spread = 0.0;
+foreach (particles as p) {
+    hits += p->hits;
+    spread += p->x + p->y;
+}
+println(hits, sprintf("%.1f", spread));

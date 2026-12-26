@@ -1,0 +1,15 @@
+// array_map, array_filter and array_reduce over a million ints. (Go has no
+// such functions built in: the same three, written with generics.)
+int[] values = [];
+for (int i = 0; i < 1000000; i++) {
+    values[] = i;
+}
+int checksum = 0;
+int kept = 0;
+for (int round = 0; round < 20; round++) {
+    int[] scaled = array_map(values, fn(int v) => v * 3 + round);
+    int[] multiples = array_filter(scaled, fn(int v) => v % 7 == 0);
+    kept += len(multiples);
+    checksum = (checksum + array_reduce(multiples, fn(int sum, int v) => (sum + v) % 1000000007, 0)) % 1000000007;
+}
+println(kept, checksum);

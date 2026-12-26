@@ -1,0 +1,20 @@
+// map[int, int]: inserting, looking up, updating and removing.
+map[int, int] counts = {};
+int seed = 7;
+for (int i = 0; i < 8000000; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    int key = seed % 2000000;
+    counts[key] = (counts[key] ?? 0) + 1;
+}
+int hits = 0;
+int sum = 0;
+for (int i = 0; i < 8000000; i++) {
+    if (map_key_exists(counts, i)) {
+        hits++;
+        sum += counts[i];
+    }
+}
+for (int i = 0; i < 1000000; i++) {
+    unset(counts[i]);
+}
+println(hits, sum, len(counts));

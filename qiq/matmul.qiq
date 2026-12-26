@@ -1,0 +1,34 @@
+// Nested double arrays: naive matrix multiplication.
+int n = 1000;
+
+function matrix(int n, double seed): double[][] {
+    double[][] m = [];
+    for (int i = 0; i < n; i++) {
+        double[] row = new double[n];
+        for (int j = 0; j < n; j++) {
+            row[j] = to_double((i * n + j) % 13) * seed;
+        }
+        m[] = row;
+    }
+    return m;
+}
+
+double[][] a = matrix(n, 0.5);
+double[][] b = matrix(n, 0.25);
+double[][] c = matrix(n, 0.0);
+for (int i = 0; i < n; i++) {
+    double[] ai = a[i];
+    double[] ci = c[i];
+    for (int k = 0; k < n; k++) {
+        double aik = ai[k];
+        double[] bk = b[k];
+        for (int j = 0; j < n; j++) {
+            ci[j] += aik * bk[j];
+        }
+    }
+}
+double trace = 0.0;
+for (int i = 0; i < n; i++) {
+    trace += c[i][i];
+}
+println(sprintf("%.3f", trace));

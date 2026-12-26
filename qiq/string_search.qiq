@@ -1,0 +1,13 @@
+// Finding every occurrence of a substring with strpos and an offset.
+string[] parts = [];
+for (int i = 0; i < 100000; i++) {
+    parts[] = "item" + to_string(i);
+}
+string text = implode(parts, ",");
+int found = 0;
+int at = strpos(text, "99", 0);
+while (at >= 0) {
+    found++;
+    at = strpos(text, "99", at + 1);
+}
+println(len(text), found);

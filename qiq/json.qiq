@@ -1,0 +1,30 @@
+// json_encode and json_decode of an array of objects, round and round.
+class Order {
+    function __construct(public int id, public string customer, public int quantity, public double price,
+        public bool paid, public string[] tags) {}
+}
+
+Order[] orders = [];
+for (int i = 0; i < 2000; i++) {
+    string[] tags = [];
+    if (i % 3 == 0) {
+        tags[] = "rush";
+    }
+    if (i % 5 == 0) {
+        tags[] = "gift";
+    }
+    orders[] = new Order(i, "customer" + to_string(i % 97), i % 13 + 1, to_double(i % 100) * 0.25, i % 2 == 0, tags);
+}
+int bytes = 0;
+int quantity = 0;
+int tagCount = 0;
+for (int round = 0; round < 200; round++) {
+    string text = json_encode(orders);
+    bytes += len(text);
+    Order[] decoded = json_decode(text);
+    foreach (decoded as order) {
+        quantity += order->quantity;
+        tagCount += len(order->tags);
+    }
+}
+println(bytes, quantity, tagCount);

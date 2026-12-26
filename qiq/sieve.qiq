@@ -1,0 +1,13 @@
+// Array indexing: sieve of Eratosthenes.
+int limit = 100000000;
+bool[] composite = new bool[limit + 1];
+int count = 0;
+for (int i = 2; i <= limit; i++) {
+    if (!composite[i]) {
+        count++;
+        for (int j = i * i; j <= limit; j += i) {
+            composite[j] = true;
+        }
+    }
+}
+println(count);

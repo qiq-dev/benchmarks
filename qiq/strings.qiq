@@ -1,0 +1,14 @@
+// Strings: building, joining, splitting, replacing and changing case.
+string[] parts = [];
+for (int i = 0; i < 3000000; i++) {
+    parts[] = "item" + to_string(i);
+}
+string joined = implode(parts, ",");
+string[] back = explode(joined, ",");
+string replaced = str_replace(joined, "item", "it");
+string upper = strtoupper(replaced);
+int total = 0;
+foreach (back as piece) {
+    total += len(piece);
+}
+println(len(joined), len(back), len(replaced), len(upper), total);

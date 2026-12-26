@@ -1,0 +1,17 @@
+// foreach over maps with int and string keys.
+map[int, int] numbers = {};
+map[string, int] names = {};
+for (int i = 0; i < 200000; i++) {
+    numbers[i * 7] = i;
+    names["name" + to_string(i)] = i % 1000;
+}
+int sum = 0;
+for (int round = 0; round < 100; round++) {
+    foreach (numbers as key => value) {
+        sum = (sum + (key ^ value)) % 1000000007;
+    }
+    foreach (names as name => value) {
+        sum = (sum + len(name) * value) % 1000000007;
+    }
+}
+println(len(numbers), len(names), sum);

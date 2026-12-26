@@ -1,0 +1,19 @@
+// preg_match_all and preg_replace over a 1.2 MB text. (qiq uses PCRE2,
+// with its JIT; Go's regexp is RE2.)
+import preg_match_all, preg_replace from "std/regex";
+
+string[] lines = [];
+for (int i = 0; i < 20000; i++) {
+    lines[] = "user" + to_string(i) + " <name" + to_string(i) + "@example" + to_string(i % 10) + ".com> paid "
+        + to_string(i * 7 % 1000) + " on 2024-0" + to_string(i % 9 + 1) + "-1" + to_string(i % 10);
+}
+string text = implode(lines, "\n");
+int emails = 0;
+int dates = 0;
+int replaced = 0;
+for (int round = 0; round < 10; round++) {
+    emails += len(preg_match_all(text, "/[a-z0-9]+@[a-z0-9]+\\.com/"));
+    dates += len(preg_match_all(text, "/(\\d{4})-(\\d{2})-(\\d{2})/"));
+    replaced += len(preg_replace(text, "/\\d+/", "#"));
+}
+println(len(text), emails, dates, replaced);

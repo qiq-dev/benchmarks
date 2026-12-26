@@ -1,0 +1,27 @@
+// Throwing and catching: one call in four throws, two calls deep. (Go
+// returns error values, its usual way to report a failure.)
+class ParseError extends Exception {}
+
+function parseDigit(int n): int {
+    if (n % 4 == 0) {
+        throw new ParseError("bad value " + to_string(n));
+    }
+    return n % 10;
+}
+
+function parsePair(int n): int {
+    return parseDigit(n) + parseDigit(n + 1);
+}
+
+int total = 0;
+int failures = 0;
+int messageBytes = 0;
+for (int i = 0; i < 2000000; i++) {
+    try {
+        total += parsePair(i);
+    } catch (ParseError e) {
+        failures++;
+        messageBytes += len(e->getMessage());
+    }
+}
+println(total, failures, messageBytes);

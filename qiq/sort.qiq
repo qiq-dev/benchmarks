@@ -1,0 +1,11 @@
+// Sorting: the built-in sort, and usort with a comparison closure.
+int seed = 42;
+int n = 6000000;
+int[] values = new int[n];
+for (int i = 0; i < n; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    values[i] = seed;
+}
+int[] sorted = sort(values);
+int[] bySecondKey = usort(values[0:2000000], fn(int a, int b) => (a % 1000) - (b % 1000));
+println(sorted[0], sorted[n / 2], sorted[n - 1], bySecondKey[0] % 1000, bySecondKey[1999999] % 1000);

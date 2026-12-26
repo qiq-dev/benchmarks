@@ -1,0 +1,29 @@
+// Function values: closures that capture values and a shared counter,
+// called through variables and passed to a function.
+function makeAdder(int k): function(int): int {
+    return fn(int x) => x + k;
+}
+
+function applyTimes(function(int): int f, int start, int times): int {
+    int value = start;
+    for (int i = 0; i < times; i++) {
+        value = f(value) % 1000003;
+    }
+    return value;
+}
+
+int calls = 0;
+function(int): int counted = function(int x): int {
+    calls++;
+    return x * 3 + 1;
+};
+function(int): int add7 = makeAdder(7);
+function(int): int add11 = makeAdder(11);
+
+int result = 0;
+for (int round = 0; round < 30; round++) {
+    result = applyTimes(add7, result, 3000000);
+    result = applyTimes(add11, result, 3000000);
+    result = applyTimes(counted, result, 3000000);
+}
+println(result, calls);

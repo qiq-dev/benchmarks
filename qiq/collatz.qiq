@@ -1,0 +1,20 @@
+// Integer arithmetic and branches in tight loops.
+int best = 0;
+int bestN = 0;
+for (int n = 1; n < 5000000; n++) {
+    int x = n;
+    int steps = 0;
+    while (x != 1) {
+        if (x % 2 == 0) {
+            x = x / 2;
+        } else {
+            x = 3 * x + 1;
+        }
+        steps++;
+    }
+    if (steps > best) {
+        best = steps;
+        bestN = n;
+    }
+}
+println(bestN, best);

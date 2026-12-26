@@ -1,0 +1,37 @@
+// Allocating and freeing many small objects.
+class Node {
+    public ?Node left;
+    public ?Node right;
+    function __construct(?Node left, ?Node right) {
+        this->left = left;
+        this->right = right;
+    }
+}
+
+function make(int depth): Node {
+    if (depth == 0) {
+        return new Node(null, null);
+    }
+    return new Node(make(depth - 1), make(depth - 1));
+}
+
+function check(Node node): int {
+    if (node->left == null || node->right == null) {
+        return 1;
+    }
+    return 1 + check(node->left) + check(node->right);
+}
+
+int minDepth = 4;
+int maxDepth = 18;
+println("stretch", check(make(maxDepth + 1)));
+Node longLived = make(maxDepth);
+for (int depth = minDepth; depth <= maxDepth; depth += 2) {
+    int iterations = 1 << (maxDepth - depth + minDepth);
+    int sum = 0;
+    for (int i = 0; i < iterations; i++) {
+        sum += check(make(depth));
+    }
+    println(iterations, depth, sum);
+}
+println("long lived", check(longLived));

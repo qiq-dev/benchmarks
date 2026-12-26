@@ -1,0 +1,44 @@
+// Tasks and channels: a buffered producer/consumer, an unbuffered
+// ping-pong, and many small tasks awaited for their results.
+import spawn, launch, Task, Job, Channel from "std/async";
+
+Channel<int> buffered = new Channel<int>(100);
+Job producer = launch(function(): void {
+    for (int i = 0; i < 1000000; i++) {
+        buffered->send(i);
+    }
+    buffered->close();
+});
+int sum = 0;
+foreach (buffered as value) {
+    sum += value;
+}
+producer->join();
+
+Channel<int> ping = new Channel<int>();
+Channel<int> pong = new Channel<int>();
+Job echo = launch(function(): void {
+    foreach (ping as value) {
+        pong->send(value + 1);
+    }
+});
+int ball = 0;
+for (int i = 0; i < 200000; i++) {
+    ping->send(ball);
+    ball = pong->receive();
+}
+ping->close();
+echo->join();
+
+function double_later(int k): Task<int> {
+    return spawn(fn() => k * 2);
+}
+Task<int>[] tasks = [];
+for (int i = 0; i < 100000; i++) {
+    tasks[] = double_later(i);
+}
+int results = 0;
+foreach (tasks as task) {
+    results += task->await();
+}
+println(sum, ball, results);

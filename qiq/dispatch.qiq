@@ -1,0 +1,40 @@
+// Calls through an interface, to three classes.
+interface Shape {
+    function area(): double;
+}
+class Circle implements Shape {
+    private double r;
+    function __construct(double r) { this->r = r; }
+    function area(): double { return 3.141592653589793 * this->r * this->r; }
+}
+class Rect implements Shape {
+    private double w;
+    private double h;
+    function __construct(double w, double h) { this->w = w; this->h = h; }
+    function area(): double { return this->w * this->h; }
+}
+class Triangle implements Shape {
+    private double b;
+    private double h;
+    function __construct(double b, double h) { this->b = b; this->h = h; }
+    function area(): double { return 0.5 * this->b * this->h; }
+}
+
+Shape[] shapes = [];
+for (int i = 0; i < 3000; i++) {
+    double size = to_double(i % 17 + 1);
+    if (i % 3 == 0) {
+        shapes[] = new Circle(size);
+    } else if (i % 3 == 1) {
+        shapes[] = new Rect(size, size + 1.0);
+    } else {
+        shapes[] = new Triangle(size, size + 2.0);
+    }
+}
+double total = 0.0;
+for (int round = 0; round < 100000; round++) {
+    foreach (shapes as shape) {
+        total += shape->area();
+    }
+}
+println(sprintf("%.1f", total));

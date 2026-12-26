@@ -1,0 +1,8 @@
+# Built benchmarks, and the timing scripts' scratch files (build_*.sh)
+/bin/
+
+# Cargo's build output (build_rust.sh)
+/rust/target/
+
+# Python bytecode
+__pycache__/

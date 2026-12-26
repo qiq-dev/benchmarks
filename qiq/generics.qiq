@@ -1,0 +1,139 @@
+// Generics: a generic binary heap with a comparison function, used with ints
+// and objects, and generic map / filter / reduce functions.
+class Heap<T> {
+    private T[] items = [];
+    private function(T, T): int compare;
+
+    function __construct(function(T, T): int compare) {
+        this->compare = compare;
+    }
+
+    function size(): int {
+        return len(this->items);
+    }
+
+    function push(T item): void {
+        function(T, T): int compare = this->compare;
+        T[] items = this->items;
+        items[] = item;
+        int i = len(items) - 1;
+        while (i > 0) {
+            int parent = (i - 1) / 2;
+            if (compare(items[i], items[parent]) >= 0) {
+                break;
+            }
+            T swap = items[i];
+            items[i] = items[parent];
+            items[parent] = swap;
+            i = parent;
+        }
+    }
+
+    function pop(): T {
+        function(T, T): int compare = this->compare;
+        T[] items = this->items;
+        T top = items[0];
+        T last = array_pop(items);
+        int n = len(items);
+        if (n > 0) {
+            items[0] = last;
+            int i = 0;
+            while (true) {
+                int left = 2 * i + 1;
+                if (left >= n) {
+                    break;
+                }
+                int smallest = left;
+                int right = left + 1;
+                if (right < n && compare(items[right], items[left]) < 0) {
+                    smallest = right;
+                }
+                if (compare(items[smallest], items[i]) >= 0) {
+                    break;
+                }
+                T swap = items[i];
+                items[i] = items[smallest];
+                items[smallest] = swap;
+                i = smallest;
+            }
+        }
+        return top;
+    }
+}
+
+class Pair<A, B> {
+    public A first;
+    public B second;
+    function __construct(A first, B second) {
+        this->first = first;
+        this->second = second;
+    }
+}
+
+function mapAll<T, U>(T[] values, function(T): U change): U[] {
+    U[] result = [];
+    foreach (values as value) {
+        result[] = change(value);
+    }
+    return result;
+}
+
+function filterAll<T>(T[] values, function(T): bool keep): T[] {
+    T[] result = [];
+    foreach (values as value) {
+        if (keep(value)) {
+            result[] = value;
+        }
+    }
+    return result;
+}
+
+function reduceAll<T, A>(T[] values, A initial, function(A, T): A combine): A {
+    A total = initial;
+    foreach (values as value) {
+        total = combine(total, value);
+    }
+    return total;
+}
+
+int seed = 3;
+int n = 2000000;
+
+Heap<int> ints = new Heap<int>(fn(int a, int b) => a - b);
+for (int i = 0; i < n; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    ints->push(seed % 1000000);
+}
+int previous = -1;
+int ordered = 0;
+while (ints->size() > 0) {
+    int value = ints->pop();
+    if (value >= previous) {
+        ordered++;
+    }
+    previous = value;
+}
+
+Heap<Pair<int, string>> pairs = new Heap<Pair<int, string>>(fn(Pair<int, string> a,
+    Pair<int, string> b) => a->first - b->first);
+for (int i = 0; i < 600000; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    pairs->push(new Pair<int, string>(seed % 100000, "p"));
+}
+int pairSum = 0;
+while (pairs->size() > 0) {
+    pairSum = (pairSum * 31 + pairs->pop()->first) % 1000000007;
+}
+
+int[] numbers = [];
+for (int i = 0; i < n; i++) {
+    numbers[] = i;
+}
+int checksum = 0;
+for (int round = 0; round < 20; round++) {
+    double[] halves = mapAll(numbers, fn(int x) => to_double(x) * 0.5);
+    double[] big = filterAll(halves, fn(double x) => x > 1000.0);
+    double total = reduceAll(big, 0.0, fn(double acc, double x) => acc + x);
+    checksum = (checksum + to_int(total)) % 1000000007;
+}
+println(ordered, pairSum, checksum);
