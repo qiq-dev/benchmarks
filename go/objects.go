@@ -8,17 +8,18 @@ type Particle struct {
 }
 
 func main() {
-	particles := []*Particle{}
+	particles := []Particle{}
 	seed := 5
 	for i := 0; i < 200000; i++ {
 		seed = (seed*1103515245 + 12345) % 2147483648
 		x := float64(seed % 1000)
 		seed = (seed*1103515245 + 12345) % 2147483648
 		y := float64(seed % 1000)
-		particles = append(particles, &Particle{0, x, y, float64(i%7) - 3.0, float64(i%5) - 2.0})
+		particles = append(particles, Particle{0, x, y, float64(i%7) - 3.0, float64(i%5) - 2.0})
 	}
 	for step := 0; step < 200; step++ {
-		for _, p := range particles {
+		for i := range particles {
+			p := &particles[i]
 			p.x += p.vx
 			p.y += p.vy
 			if p.x < 0.0 || p.x > 1000.0 {

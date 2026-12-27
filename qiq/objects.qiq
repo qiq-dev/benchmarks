@@ -1,7 +1,6 @@
-// Many small objects in an array: 200k particles moved, bounced off the
-// walls, and counted. (Go keeps pointers to them, as qiq's arrays hold
-// references.)
-class Particle {
+// Many small structs in an array: 200k particles moved, bounced off the
+// walls, and counted. The particles are side by side in the array.
+struct Particle {
     public int hits = 0;
     function __construct(public double x, public double y, public double vx, public double vy) {}
 }
@@ -16,16 +15,16 @@ for (int i = 0; i < 200000; i++) {
     particles[] = new Particle(x, y, to_double(i % 7) - 3.0, to_double(i % 5) - 2.0);
 }
 for (int step = 0; step < 200; step++) {
-    foreach (particles as p) {
-        p->x += p->vx;
-        p->y += p->vy;
-        if (p->x < 0.0 || p->x > 1000.0) {
-            p->vx = -p->vx;
-            p->hits++;
+    for (int i = 0; i < len(particles); i++) {
+        particles[i]->x += particles[i]->vx;
+        particles[i]->y += particles[i]->vy;
+        if (particles[i]->x < 0.0 || particles[i]->x > 1000.0) {
+            particles[i]->vx = -particles[i]->vx;
+            particles[i]->hits++;
         }
-        if (p->y < 0.0 || p->y > 1000.0) {
-            p->vy = -p->vy;
-            p->hits++;
+        if (particles[i]->y < 0.0 || particles[i]->y > 1000.0) {
+            particles[i]->vy = -particles[i]->vy;
+            particles[i]->hits++;
         }
     }
 }

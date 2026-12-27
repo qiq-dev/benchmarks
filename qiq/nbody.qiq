@@ -1,7 +1,7 @@
-// Floating-point arithmetic on object fields.
+// Floating-point arithmetic on struct fields, the bodies side by side in an array.
 import sqrt, pi from "std/math";
 
-class Body {
+struct Body {
     public double x; public double y; public double z;
     public double vx; public double vy; public double vz;
     public double mass;
@@ -60,6 +60,8 @@ function energy(Body[] bodies): double {
     return e;
 }
 
+// Each body is copied out, changed, and stored back. Body i's position can
+// move once its pairs are done, as the later pairs don't include it.
 function advance(Body[] bodies, double dt): void {
     int n = len(bodies);
     for (int i = 0; i < n; i++) {
@@ -71,10 +73,10 @@ function advance(Body[] bodies, double dt): void {
             double mag = dt / (d2 * sqrt(d2));
             b->vx -= dx * c->mass * mag; b->vy -= dy * c->mass * mag; b->vz -= dz * c->mass * mag;
             c->vx += dx * b->mass * mag; c->vy += dy * b->mass * mag; c->vz += dz * b->mass * mag;
+            bodies[j] = c;
         }
-    }
-    foreach (bodies as b) {
         b->x += dt * b->vx; b->y += dt * b->vy; b->z += dt * b->vz;
+        bodies[i] = b;
     }
 }
 

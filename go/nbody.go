@@ -10,9 +10,10 @@ type Body struct{ x, y, z, vx, vy, vz, mass float64 }
 const solarMass = 4 * math.Pi * math.Pi
 const daysPerYear = 365.24
 
-func offsetMomentum(bodies []*Body) {
+func offsetMomentum(bodies []Body) {
 	var px, py, pz float64
-	for _, b := range bodies {
+	for i := range bodies {
+		b := &bodies[i]
 		px += b.vx * b.mass
 		py += b.vy * b.mass
 		pz += b.vz * b.mass
@@ -22,12 +23,13 @@ func offsetMomentum(bodies []*Body) {
 	bodies[0].vz = -pz / solarMass
 }
 
-func energy(bodies []*Body) float64 {
+func energy(bodies []Body) float64 {
 	e := 0.0
-	for i, b := range bodies {
+	for i := range bodies {
+		b := &bodies[i]
 		e += 0.5 * b.mass * (b.vx*b.vx + b.vy*b.vy + b.vz*b.vz)
 		for j := i + 1; j < len(bodies); j++ {
-			c := bodies[j]
+			c := &bodies[j]
 			dx, dy, dz := b.x-c.x, b.y-c.y, b.z-c.z
 			e -= (b.mass * c.mass) / math.Sqrt(dx*dx+dy*dy+dz*dz)
 		}
@@ -35,12 +37,12 @@ func energy(bodies []*Body) float64 {
 	return e
 }
 
-func advance(bodies []*Body, dt float64) {
+func advance(bodies []Body, dt float64) {
 	n := len(bodies)
 	for i := 0; i < n; i++ {
-		b := bodies[i]
+		b := &bodies[i]
 		for j := i + 1; j < n; j++ {
-			c := bodies[j]
+			c := &bodies[j]
 			dx, dy, dz := b.x-c.x, b.y-c.y, b.z-c.z
 			d2 := dx*dx + dy*dy + dz*dz
 			mag := dt / (d2 * math.Sqrt(d2))
@@ -52,7 +54,8 @@ func advance(bodies []*Body, dt float64) {
 			c.vz += dz * b.mass * mag
 		}
 	}
-	for _, b := range bodies {
+	for i := range bodies {
+		b := &bodies[i]
 		b.x += dt * b.vx
 		b.y += dt * b.vy
 		b.z += dt * b.vz
@@ -60,7 +63,7 @@ func advance(bodies []*Body, dt float64) {
 }
 
 func main() {
-	bodies := []*Body{
+	bodies := []Body{
 		{0, 0, 0, 0, 0, 0, solarMass},
 		{4.84143144246472090e+00, -1.16032004402742839e+00, -1.03622044471123109e-01,
 			1.66007664274403694e-03 * daysPerYear, 7.69901118419740425e-03 * daysPerYear, -6.90460016972063023e-05 * daysPerYear,
