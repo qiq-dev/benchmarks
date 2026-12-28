@@ -12,43 +12,44 @@ printing a checksum; `run_go.py` checks that both print the same thing.
 RUNS=10 ./run_go.py fib nbody   # more runs, or only some benchmarks
 ```
 
-## Results (2026-12-26, qiq 1.0.0)
+## Results (2026-12-28, qiq 1.1.0)
 
-Intel i7-1165G7 (4 cores, 8 threads), Linux. qiq 1.0.0 (release build),
+Intel i7-1165G7 (4 cores, 8 threads), Linux. qiq 1.1.0 (release build),
 default `--cpu x86-64`; Go 1.27.5, default settings (GOMAXPROCS=8). Wall
 time, median of 5 runs; peak resident memory from `/usr/bin/time`. The
-machine was mostly idle (load average about 1.0–1.2), on AC power.
+machine was mostly idle (load average about 1.1–1.5), on AC power.
 
 | Benchmark | What it exercises | qiq | Go | qiq ÷ Go | Memory qiq / Go (MiB) |
 |---|---|---:|---:|---:|---:|
-| regex | `preg_match_all`, `preg_replace` on 1.2 MB (PCRE2 JIT vs RE2) | 0.174 s | 1.223 s | **0.14×** | 18 / 10 |
-| sort | `sort`, `usort` with a closure | 0.248 s | 0.917 s | **0.27×** | 137 / 109 |
-| callbacks | `array_map`/`array_filter`/`array_reduce`, 1M ints | 0.064 s | 0.207 s | **0.31×** | 31 / 59 |
-| json | `json_encode`/`json_decode` of 2000 objects, 200 times | 0.201 s | 0.457 s | **0.44×** | 4.6 / 8.7 |
-| formatting | `sprintf` and f-string interpolation (Go: `fmt.Sprintf`) | 0.170 s | 0.345 s | **0.49×** | 0.3 / 7.8 |
-| fib | recursive calls | 0.594 s | 1.126 s | **0.53×** | 0.3 / 1.8 |
-| matmul | `double[][]`, nested loops | 0.317 s | 0.595 s | **0.53×** | 24 / 27 |
-| string_search | `strpos` with an offset, in a loop | 0.007 s | 0.012 s | **0.55×** | 4.8 / 9.7 |
-| collatz | int arithmetic, branches | 0.702 s | 1.018 s | **0.69×** | 0.3 / 1.9 |
-| map_iteration | `foreach` over int- and string-key maps | 0.251 s | 0.363 s | **0.69×** | 26 / 20 |
-| nbody | double math on object fields | 0.624 s | 0.900 s | **0.69×** | 0.3 / 1.9 |
-| strings | concat, implode/explode, str_replace, upper | 0.322 s | 0.457 s | **0.70×** | 320 / 277 |
-| exceptions | throw and catch, 1 call in 4 fails (Go: error values) | 0.092 s | 0.129 s | **0.71×** | 0.3 / 8.1 |
-| maps_string | `map[string, int]`, `to_string` | 1.110 s | 1.547 s | **0.72×** | 48 / 77 |
-| objects | 200k small objects in an array, updated in place | 0.087 s | 0.117 s | **0.75×** | 11 / 16 |
-| binarytrees | allocating/freeing small objects | 0.870 s | 1.161 s | **0.75×** | 24 / 37 |
-| tasks | channels, 100k spawned tasks (vs goroutines) | 0.111 s | 0.146 s | **0.76×** | 23 / 19 |
-| generics | generic `Heap<T>`, `Pair<A, B>`, map/filter/reduce | 0.964 s | 1.196 s | **0.81×** | 95 / 118 |
-| maps_int | `map[int, int]` insert/lookup/unset | 1.141 s | 1.275 s | **0.89×** | 92 / 98 |
-| dispatch | interface method calls | 0.584 s | 0.610 s | **0.96×** | 0.3 / 2.1 |
-| sieve | `bool[]` indexing | 0.867 s | 0.863 s | 1.00× | 95 / 98 |
-| closures | calling function values, captures | 0.887 s | 0.863 s | 1.03× | 0.3 / 1.9 |
+| regex | `preg_match_all`, `preg_replace` on 1.2 MB (PCRE2 JIT vs RE2) | 0.172 s | 1.215 s | **0.14×** | 18 / 11 |
+| sort | `sort`, `usort` with a closure | 0.253 s | 0.913 s | **0.28×** | 137 / 109 |
+| callbacks | `array_map`/`array_filter`/`array_reduce`, 1M ints | 0.063 s | 0.209 s | **0.30×** | 31 / 60 |
+| json | `json_encode`/`json_decode` of 2000 objects, 200 times | 0.192 s | 0.445 s | **0.43×** | 4.6 / 8.8 |
+| formatting | `sprintf` and f-string interpolation (Go: `fmt.Sprintf`) | 0.170 s | 0.342 s | **0.50×** | 0.3 / 7.8 |
+| matmul | `double[][]`, nested loops | 0.319 s | 0.607 s | **0.53×** | 24 / 27 |
+| string_search | `strpos` with an offset, in a loop | 0.007 s | 0.014 s | **0.53×** | 4.8 / 9.9 |
+| fib | recursive calls | 0.595 s | 1.099 s | **0.54×** | 0.3 / 1.9 |
+| tasks | channels, 100k spawned tasks (vs goroutines) | 0.108 s | 0.162 s | **0.67×** | 23 / 19 |
+| nbody | double math on struct fields, the bodies side by side in an array | 0.598 s | 0.881 s | **0.68×** | 0.3 / 2.0 |
+| collatz | int arithmetic, branches | 0.701 s | 1.006 s | **0.70×** | 0.3 / 1.9 |
+| strings | concat, implode/explode, str_replace, upper | 0.325 s | 0.462 s | **0.70×** | 320 / 283 |
+| maps_string | `map[string, int]`, `to_string` | 1.124 s | 1.576 s | **0.71×** | 48 / 77 |
+| map_iteration | `foreach` over int- and string-key maps | 0.247 s | 0.345 s | **0.72×** | 26 / 20 |
+| exceptions | throw and catch, 1 call in 4 fails (Go: error values) | 0.096 s | 0.131 s | **0.73×** | 0.3 / 8.4 |
+| objects | 200k small structs in an array, updated in place | 0.064 s | 0.085 s | **0.75×** | 7.6 / 30 |
+| generics | generic `Heap<T>`, `Pair<A, B>`, map/filter/reduce | 0.902 s | 1.175 s | **0.77×** | 95 / 141 |
+| binarytrees | allocating/freeing small objects | 0.857 s | 1.058 s | **0.81×** | 24 / 36 |
+| maps_int | `map[int, int]` insert/lookup/unset | 1.075 s | 1.214 s | **0.89×** | 92 / 97 |
+| sieve | `bool[]` indexing | 0.861 s | 0.856 s | 1.01× | 95 / 98 |
+| dispatch | interface method calls | 0.603 s | 0.597 s | 1.01× | 0.3 / 2.1 |
+| closures | calling function values, captures | 0.877 s | 0.864 s | 1.02× | 0.3 / 1.9 |
 
 Geometric mean of qiq ÷ Go: **0.60×** over all 22, and 0.60× for the 20
 single-threaded ones (without tasks and string_search). qiq is faster on
-20 of the 22, and level on closures and sieve.
+19 of the 22, and level on closures, dispatch and sieve.
 
-The averages of the earlier full runs, over all 22: 0.60× with qiq 0.12.0
+The averages of the earlier full runs, over all 22: 0.60× with qiq 1.0.0;
+0.60× with qiq 0.12.0
 (after non-null references); 0.64× after the two-ended usort merge; 0.63×
 after the radix sort and field alias tags; 0.66× after quiet functions;
 0.67× after guarding only the error paths; 0.69× after the 8-byte object
@@ -60,8 +61,24 @@ after retain and release were inlined; the table between those two, with
 rows rerun one at a time after each change, reached 0.89×. Before that:
 1.35× (nbody 2.19×, dispatch 1.92×, generics 1.98×).
 
-What changed since the previous full run, with qiq 0.12.0: nothing in
-1.0.0 aims at speed, and the average stays at 0.60×.
+What changed since the previous full run, with qiq 1.0.0: qiq 1.1.0 adds
+structs, value types stored inline, and nbody and objects use them now.
+The Go versions changed to match: objects keeps a `[]Particle` of values
+instead of `[]*Particle`, and nbody's bodies are values in a slice. The
+average stays at 0.60×.
+
+- objects, 0.75× → 0.75×: both got faster by about the same, qiq 0.087 s
+  → 0.064 s and Go 0.117 s → 0.085 s, as each now has its particles side
+  by side. qiq's peak memory went from 11 to 7.6 MiB, as a particle is 40
+  bytes of fields with no object header or pointer.
+- nbody, 0.69× → 0.68× (qiq 0.624 s → 0.598 s): its five bodies fit in
+  the cache either way, so the layout matters little here.
+- The other rows moved by run-to-run variation: by 5% or less, except
+  tasks (0.76× → 0.67×, Go 0.146 s → 0.162 s) and binarytrees (0.75× →
+  0.81×, Go 1.161 s → 1.058 s), where it was Go's time that moved.
+
+Changes in the full run before that, with qiq 1.0.0: nothing in 1.0.0
+aims at speed, and the average stayed at 0.60×.
 
 - json, 0.50× → 0.44× (qiq 0.221 s → 0.201 s): the fix for the slowdown
   that came with non-null references, described below, landed after that
@@ -362,8 +379,8 @@ Between full runs, sort (1.04× → 1.14×) and tasks (5.19× → 6.55×, with G
 0.163 s → 0.137 s) moved too, which is run-to-run variation: their A/B runs
 showed 1.00× for both changes.
 
-Executables, with qiq 1.0.0: qiq 67–143 KB (regex 805 KB, with PCRE2), Go
-2.3–3.9 MB. Compile: qiq 0.41–0.84 s per program; Go 0.05–0.25 s, but Go's
+Executables, with qiq 1.1.0: qiq 67–150 KB (regex 809 KB, with PCRE2), Go
+2.3–3.9 MB. Compile: qiq 0.40–0.98 s per program; Go 0.05–0.25 s, but Go's
 build cache serves its standard library, so the compile times aren't
 comparable.
 
@@ -396,9 +413,10 @@ comparable.
   0.83×. The 1.10× was a cache effect: with the same work spread over
   more or fewer particles, qiq was 8–13% faster than Go when both fit in
   the cache, level when neither did, and slower only between 160k and
-  320k, where Go's did and qiq's didn't. Go keeps
-  `[]*Particle`, pointers, as qiq's arrays hold references; a `[]Particle`
-  of values would be faster still in Go.
+  320k, where Go's did and qiq's didn't. Go kept
+  `[]*Particle`, pointers, as qiq's arrays held references. Since qiq 1.1.0
+  the particles are structs, side by side in the array, and Go's version
+  uses a `[]Particle` of values: 0.75× (qiq 0.064 s, 7.6 MiB).
 - **formatting** was 1.40× Go (0.498 s). An f-string, and a `+` chain of
   three or more pieces of text with a literal as its first or second
   part, now makes one string: a single runtime

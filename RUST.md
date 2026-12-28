@@ -12,10 +12,10 @@ version; `run_rust.py` checks that.
 RUNS=10 ./run_rust.py fib   # more runs, or only some benchmarks
 ```
 
-## Results (2026-12-26, qiq 1.0.0)
+## Results (2026-12-28, qiq 1.1.0)
 
 Intel i7-1165G7 (4 cores, 8 threads), Linux, on AC power, load average about
-1.1–1.2. qiq 1.0.0 (release build), default `--cpu x86-64`. Rust 1.100.0,
+1.1–1.5. qiq 1.1.0 (release build), default `--cpu x86-64`. Rust 1.100.0,
 cargo's default release profile (opt-level 3, no LTO, generic x86-64), the
 system allocator, and the standard library's `HashMap` with its default
 hasher. Crates only where the standard library has nothing: `regex`, `serde`
@@ -27,39 +27,46 @@ bold), qiq is faster; above 1×, Rust is.
 
 | Benchmark | What it exercises | qiq | Rust | qiq ÷ Rust | Memory qiq / Rust (MiB) |
 |---|---|---:|---:|---:|---:|
-| tasks | channels, 100k spawned tasks (Rust: tokio) | 0.110 s | 1.241 s | **0.09×** | 23 / 28 |
-| maps_string | string-keyed map, int-to-string keys | 1.099 s | 1.636 s | **0.67×** | 48 / 66 |
-| binarytrees | allocating/freeing small objects (Rust: `Box`) | 0.820 s | 1.150 s | **0.71×** | 24 / 34 |
-| formatting | `sprintf` and interpolation (Rust: `format!`) | 0.173 s | 0.238 s | **0.73×** | 0.3 / 2.1 |
-| string_search | substring search from an offset, in a loop | 0.007 s | 0.008 s | **0.80×** | 4.8 / 8.3 |
-| closures | calling function values, captures (Rust: `dyn Fn`) | 0.865 s | 0.919 s | **0.94×** | 0.3 / 2.1 |
-| dispatch | interface method calls (Rust: `dyn Shape`) | 0.586 s | 0.598 s | **0.98×** | 0.3 / 2.3 |
-| sieve | `bool` array indexing | 0.863 s | 0.863 s | 1.00× | 95 / 97 |
-| collatz | int arithmetic, branches | 0.698 s | 0.654 s | 1.07× | 0.3 / 2.1 |
-| fib | recursive calls | 0.607 s | 0.565 s | 1.07× | 0.3 / 2.1 |
-| strings | concat, join/split, replace, upper | 0.324 s | 0.293 s | 1.10× | 320 / 297 |
-| matmul | nested float arrays, nested loops | 0.314 s | 0.264 s | 1.19× | 24 / 25 |
-| nbody | float math on object fields | 0.625 s | 0.519 s | 1.20× | 0.3 / 2.1 |
-| map_iteration | iterating over int- and string-key maps | 0.253 s | 0.197 s | 1.28× | 26 / 22 |
-| sort | built-in sort, stable sort with a closure | 0.250 s | 0.187 s | 1.34× | 137 / 116 |
-| regex | find all, replace on 1.2 MB (Rust: the `regex` crate) | 0.176 s | 0.129 s | 1.37× | 18 / 8.5 |
-| generics | generic `Heap<T>`, `Pair<A, B>`, map/filter/reduce | 0.891 s | 0.632 s | 1.41× | 95 / 77 |
-| maps_int | int-keyed map insert/lookup/remove (Rust: `HashMap`) | 1.080 s | 0.761 s | 1.42× | 92 / 104 |
-| json | encode/decode 2000 objects, 200 times (Rust: serde_json) | 0.188 s | 0.128 s | 1.47× | 4.6 / 3.1 |
-| callbacks | map/filter/reduce over 1M ints (Rust: iterators) | 0.062 s | 0.041 s | 1.52× | 31 / 17 |
-| objects | 200k small objects in an array, updated in place | 0.089 s | 0.058 s | 1.55× | 11 / 9.7 |
-| exceptions | throw and catch, 1 call in 4 fails (Rust: `Result`) | 0.093 s | 0.033 s | 2.83× | 0.3 / 2.1 |
+| tasks | channels, 100k spawned tasks (Rust: tokio) | 0.107 s | 1.254 s | **0.09×** | 23 / 28 |
+| maps_string | string-keyed map, int-to-string keys | 1.115 s | 1.670 s | **0.67×** | 48 / 66 |
+| formatting | `sprintf` and interpolation (Rust: `format!`) | 0.164 s | 0.242 s | **0.68×** | 0.3 / 2.2 |
+| binarytrees | allocating/freeing small objects (Rust: `Box`) | 0.866 s | 1.161 s | **0.75×** | 24 / 34 |
+| string_search | substring search from an offset, in a loop | 0.007 s | 0.008 s | **0.86×** | 4.8 / 8.3 |
+| closures | calling function values, captures (Rust: `dyn Fn`) | 0.872 s | 0.930 s | **0.94×** | 0.3 / 2.0 |
+| dispatch | interface method calls (Rust: `dyn Shape`) | 0.588 s | 0.595 s | **0.99×** | 0.3 / 2.3 |
+| sieve | `bool` array indexing | 0.862 s | 0.864 s | 1.00× | 95 / 97 |
+| collatz | int arithmetic, branches | 0.701 s | 0.657 s | 1.07× | 0.3 / 2.1 |
+| fib | recursive calls | 0.603 s | 0.564 s | 1.07× | 0.3 / 2.1 |
+| objects | 200k small structs in an array, updated in place | 0.066 s | 0.059 s | 1.11× | 7.6 / 9.7 |
+| strings | concat, join/split, replace, upper | 0.322 s | 0.290 s | 1.11× | 320 / 297 |
+| nbody | double math on struct fields, the bodies side by side in an array | 0.614 s | 0.515 s | 1.19× | 0.3 / 2.1 |
+| matmul | nested float arrays, nested loops | 0.314 s | 0.259 s | 1.21× | 24 / 25 |
+| map_iteration | iterating over int- and string-key maps | 0.246 s | 0.203 s | 1.22× | 26 / 22 |
+| regex | find all, replace on 1.2 MB (Rust: the `regex` crate) | 0.173 s | 0.130 s | 1.32× | 18 / 8.5 |
+| sort | built-in sort, stable sort with a closure | 0.253 s | 0.188 s | 1.34× | 137 / 116 |
+| generics | generic `Heap<T>`, `Pair<A, B>`, map/filter/reduce | 0.899 s | 0.645 s | 1.39× | 95 / 77 |
+| maps_int | int-keyed map insert/lookup/remove (Rust: `HashMap`) | 1.072 s | 0.763 s | 1.41× | 92 / 104 |
+| callbacks | map/filter/reduce over 1M ints (Rust: iterators) | 0.062 s | 0.042 s | 1.48× | 31 / 17 |
+| json | encode/decode 2000 objects, 200 times (Rust: serde_json) | 0.194 s | 0.129 s | 1.51× | 4.6 / 3.1 |
+| exceptions | throw and catch, 1 call in 4 fails (Rust: `Result`) | 0.094 s | 0.033 s | 2.88× | 0.3 / 2.0 |
 
-Geometric mean of qiq ÷ Rust: **1.03×** over all 22, and **1.16×** without
+Geometric mean of qiq ÷ Rust: **1.01×** over all 22, and **1.14×** without
 tasks. qiq is faster on 7 of the 22, and level on sieve.
 
-What moved since the previous run, with qiq 0.12.0: json, 1.71× → 1.47×
-(qiq 0.220 s → 0.188 s), from the fix for the slowdown that came with
-non-null references (see [GO.md](GO.md)); and string_search, 0.70× →
-0.80×, where a millisecond is noise (7 ms against 8 ms). The other rows
-moved by less than 5% in their ratio.
+What moved since the previous run, with qiq 1.0.0: objects, 1.55× → 1.11×
+(qiq 0.089 s → 0.066 s), as qiq 1.1.0's structs keep its particles side
+by side in the array, as Rust's `Vec` does; nbody uses structs too, and
+moved by 1% (1.20× → 1.19×). formatting (0.73× → 0.68×), map_iteration
+(1.28× → 1.22×) and string_search (0.80× → 0.86×, 7 ms against 8 ms)
+moved by 5–8%; the other rows by less than 5%.
 
 Earlier runs:
+
+- With qiq 1.0.0: 1.03× over all 22, 1.16× without tasks. Since the run
+  before, json went from 1.71× to 1.47× (qiq 0.220 s → 0.188 s), from the
+  fix for the slowdown that came with non-null references (see
+  [GO.md](GO.md)); the other rows moved by less than 5%, except
+  string_search (0.70× → 0.80×, 7 ms against 8 ms).
 
 - With qiq 0.12.0 (at commit 1dc4eed), after non-null references: 1.03×
   over all 22, 1.16× without tasks. Since the run before, callbacks went
@@ -99,18 +106,13 @@ Earlier runs:
   runs already in the input and, when many values are equal (the
   benchmark sorts by `% 1000`), partitions them away, as a quicksort does,
   with comparisons that don't depend on each other.
-- **exceptions (2.83×)**: unlike things on purpose, as with Go:
+- **exceptions (2.88×)**: unlike things on purpose, as with Go:
   qiq throws an exception object with a stack trace and unwinds two calls;
   Rust returns a `Result`, its usual way, with `?`, and makes only the
   message string.
-- **callbacks (1.52×)**: `iter().map().collect()` knows its length, so
+- **callbacks (1.48×)**: `iter().map().collect()` knows its length, so
   it allocates the result once, and the closures are inlined into each
   loop.
-- **objects (1.55×)**: the Rust version holds its 200k particles by
-  value in one `Vec` (40 bytes each, side by side), as Rust code usually
-  would; qiq's arrays hold references to objects (48 bytes each, plus an
-  8-byte pointer), as Go's `[]*Particle` does. This measures that layout as
-  much as the code.
 - **matmul, maps_int, regex, json, generics, nbody (1.2–1.5×)**:
   - json: serde's derived code knows each field's type at compile time;
     qiq's runtime walks a field list for each object.
@@ -121,12 +123,14 @@ Earlier runs:
   - matmul: the Rust version zips the two rows in its inner loop, as Rust
     code usually would, so it has no bounds checks and is vectorised. An
     indexed loop, as in the qiq and Go versions, took 0.82 s.
-  - nbody: qiq's particles are objects in an array, so each `bodies[i]`
-    is a pointer read through the array, with a null check, where Rust
-    has the bodies side by side and borrows two at once with
-    `split_at_mut`. (Since each field has an alias tag, qiq no longer
-    reloads `c->mass` after each store to `b`'s velocity.)
-- **map_iteration (1.28×)** has been 1.11–1.28× across the runs. Its qiq
+  - nbody: since qiq 1.1.0 the bodies are structs, side by side in the
+    array as in Rust's `Vec`, which gained only 1% (1.20× → 1.19×): with
+    five bodies, the layout was never what held it back. Rust borrows two
+    bodies at once with `split_at_mut`; qiq reads and writes each field
+    through `bodies[i]`, with its bounds check. (Since each field has an
+    alias tag, qiq doesn't reload `c->mass` after each store to `b`'s
+    velocity.)
+- **map_iteration (1.22×)** has been 1.11–1.28× across the runs. Its qiq
   executable took the same time before and after non-null references (runs
   alternated), so the spread is mostly run-to-run variation.
 
@@ -150,21 +154,23 @@ Earlier runs:
     nodes from its own free lists. Rust programs that do this much often use
     an arena (for example the `typed-arena` crate), which these versions
     don't.
-- **closures, dispatch, sieve, fib, collatz, strings
-  (level, within 0.94–1.10×)**: the same LLVM compiles both, and these
-  loops come out much the same.
+- **closures, dispatch, sieve, fib, collatz, strings, objects
+  (level, within 0.94–1.11×)**: the same LLVM compiles both, and these
+  loops come out much the same. objects was 1.55× while qiq's arrays held
+  references to 48-byte objects, against Rust's 40-byte structs side by
+  side in a `Vec`; with qiq 1.1.0's structs, both keep them side by side.
 - **fib** was 1.71× in the first run: qiq checked for an exception after
   each call, so LLVM couldn't turn `fib(n - 2)` into a loop as it does
   for Rust. qiq now knows `fib` can't throw (it only does int arithmetic
   and calls itself), skips the checks, and gets the same machine code.
-- **string_search (0.80×)**: 7 ms against 8 ms; at that size a millisecond
+- **string_search (0.86×)**: 7 ms against 8 ms; at that size a millisecond
   is noise.
 
 ## How the Rust versions differ
 
 Each follows its qiq version, written the way Rust code usually is:
 
-- Structs in `Vec`s by value (objects, nbody); `Box<dyn Trait>` for the
+- Structs in `Vec`s by value (objects, nbody), as qiq's struct arrays hold them; `Box<dyn Trait>` for the
   shapes in dispatch and `Box<dyn Fn>` for the function values in closures,
   so those stay calls through a pointer; generic functions and a generic
   `Heap<T, F>` in generics, which Rust compiles once per type.
@@ -178,5 +184,5 @@ Each follows its qiq version, written the way Rust code usually is:
 ## Notes
 
 - Executables: Rust about 435–570 KB, regex 2.7 MB and tasks 0.9 MB (the
-  crates); qiq 64–135 KB, regex 800 KB (PCRE2).
+  crates); qiq 67–150 KB, regex 809 KB (PCRE2).
 - A first `cargo build --release`, crates included, took 9 s.

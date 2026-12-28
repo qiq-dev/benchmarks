@@ -7,34 +7,35 @@ network or a database.
 
 ## Summary
 
-![Bar chart of each language's time relative to qiq, the geometric mean over 22 benchmarks, lower is faster: Rust 0.97×, qiq 1.00×, Go 1.66×, PHP with its JIT 4.22×](geomean.svg)
+![Bar chart of each language's time relative to qiq, the geometric mean over 22 benchmarks, lower is faster: Rust 0.99×, qiq 1.00×, Go 1.67×, PHP with its JIT 4.29×](geomean.svg)
 
 The chart shows how long each language takes relative to qiq, on average:
-Rust takes 0.97× qiq's time, Go 1.66× and PHP 4.22×. The tables give the
+Rust takes 0.99× qiq's time, Go 1.67× and PHP 4.29×. The tables give the
 same comparison the other way round, as qiq's time ÷ the other
 language's.
 
 | Compared with | qiq ÷ other, geometric mean | qiq faster on | Measured |
 |---|---:|---:|---|
-| Go 1.27.5 | **0.60×** | 20 of 22 | 2026-12-26, qiq 1.0.0 |
-| Rust 1.100.0 | 1.03× (1.16× without tasks) | 7 of 22 | 2026-12-26, qiq 1.0.0 |
-| PHP 8.3.6, OPcache and JIT on | **0.24×** | 20 of 22 | 2026-12-26, qiq 1.0.0 |
+| Go 1.27.5 | **0.60×** | 19 of 22 | 2026-12-28, qiq 1.1.0 |
+| Rust 1.100.0 | 1.01× (1.14× without tasks) | 7 of 22 | 2026-12-28, qiq 1.1.0 |
+| PHP 8.3.6, OPcache and JIT on | **0.23×** | 20 of 22 | 2026-12-28, qiq 1.1.0 |
 
 Below 1× (in bold), qiq is faster: at 0.60×, qiq takes 60% as long as Go,
 on average. Overall, qiq is faster than Go, about level with Rust, and
 about 4× as fast as PHP with its JIT.
 
-- **Go:** qiq is faster on 20 of the 22, and about level on closures and
-  sieve. It's furthest ahead on regex (PCRE2's JIT against Go's RE2), sort
+- **Go:** qiq is faster on 19 of the 22, and about level on closures,
+  dispatch and sieve. It's furthest ahead on regex (PCRE2's JIT against Go's RE2), sort
   and callbacks.
 - **Rust:** most single-threaded loops (fib, collatz, sieve, dispatch,
   closures) come out about level, since LLVM compiles both. Rust is ahead
-  where it keeps data by value or knows more when compiling: exceptions
-  (qiq throws, Rust returns a `Result`), json (serde's derived code),
-  objects (structs side by side in a `Vec`) and callbacks (iterators).
+  where it knows more when compiling: exceptions (qiq throws, Rust returns
+  a `Result`), json (serde's derived code) and callbacks (iterators).
+  objects, 1.55× with qiq 1.0.0, is 1.11× now that qiq's structs keep the
+  particles side by side, as Rust's `Vec` does.
   qiq is ahead on tasks (tokio's default runtime uses a thread per core),
   maps_string, binarytrees and formatting.
-- **PHP:** qiq is faster on 20 of the 22, by 1.1× (map_iteration) to 21×
+- **PHP:** qiq is faster on 20 of the 22, by 1.2× (map_iteration) to 20×
   (callbacks), and 3× or more on 15 of them. PHP is ahead on regex (both
   use PCRE2 with its JIT) and maps_int.
 
@@ -42,35 +43,35 @@ Each benchmark, as qiq's time ÷ the other language's:
 
 | Benchmark | qiq | ÷ Go | ÷ Rust | ÷ PHP |
 |---|---:|---:|---:|---:|
-| binarytrees | 0.870 s | **0.75×** | **0.71×** | **0.11×** |
-| callbacks | 0.064 s | **0.31×** | 1.52× | **0.05×** |
-| closures | 0.887 s | 1.03× | **0.94×** | **0.32×** |
-| collatz | 0.702 s | **0.69×** | 1.07× | **0.21×** |
-| dispatch | 0.584 s | **0.96×** | **0.98×** | **0.11×** |
-| exceptions | 0.092 s | **0.71×** | 2.83× | **0.24×** |
-| fib | 0.594 s | **0.53×** | 1.07× | **0.16×** |
-| formatting | 0.170 s | **0.49×** | **0.73×** | **0.57×** |
-| generics | 0.964 s | **0.81×** | 1.41× | **0.17×** |
-| json | 0.201 s | **0.44×** | 1.47× | **0.53×** |
-| map_iteration | 0.251 s | **0.69×** | 1.28× | **0.90×** |
-| maps_int | 1.141 s | **0.89×** | 1.42× | 1.32× |
-| maps_string | 1.110 s | **0.72×** | **0.67×** | **0.66×** |
-| matmul | 0.317 s | **0.53×** | 1.19× | **0.07×** |
-| nbody | 0.624 s | **0.69×** | 1.20× | **0.05×** |
-| objects | 0.087 s | **0.75×** | 1.55× | **0.08×** |
-| regex | 0.174 s | **0.14×** | 1.37× | 2.01× |
-| sieve | 0.867 s | 1.00× | 1.00× | **0.23×** |
-| sort | 0.248 s | **0.27×** | 1.34× | **0.09×** |
-| string_search | 0.007 s | **0.55×** | **0.80×** | **0.28×** |
-| strings | 0.322 s | **0.70×** | 1.10× | **0.79×** |
-| tasks | 0.111 s | **0.76×** | **0.09×** | **0.11×** |
-| **geometric mean** | | **0.60×** | 1.03× | **0.24×** |
+| binarytrees | 0.857 s | **0.81×** | **0.75×** | **0.12×** |
+| callbacks | 0.063 s | **0.30×** | 1.48× | **0.05×** |
+| closures | 0.877 s | 1.02× | **0.94×** | **0.33×** |
+| collatz | 0.701 s | **0.70×** | 1.07× | **0.21×** |
+| dispatch | 0.603 s | 1.01× | **0.99×** | **0.11×** |
+| exceptions | 0.096 s | **0.73×** | 2.88× | **0.25×** |
+| fib | 0.595 s | **0.54×** | 1.07× | **0.16×** |
+| formatting | 0.170 s | **0.50×** | **0.68×** | **0.57×** |
+| generics | 0.902 s | **0.77×** | 1.39× | **0.17×** |
+| json | 0.192 s | **0.43×** | 1.51× | **0.56×** |
+| map_iteration | 0.247 s | **0.72×** | 1.22× | **0.86×** |
+| maps_int | 1.075 s | **0.89×** | 1.41× | 1.31× |
+| maps_string | 1.124 s | **0.71×** | **0.67×** | **0.66×** |
+| matmul | 0.319 s | **0.53×** | 1.21× | **0.07×** |
+| nbody | 0.598 s | **0.68×** | 1.19× | **0.05×** |
+| objects | 0.064 s | **0.75×** | 1.11× | **0.06×** |
+| regex | 0.172 s | **0.14×** | 1.32× | 1.95× |
+| sieve | 0.861 s | 1.01× | 1.00× | **0.22×** |
+| sort | 0.253 s | **0.28×** | 1.34× | **0.09×** |
+| string_search | 0.007 s | **0.53×** | **0.86×** | **0.27×** |
+| strings | 0.325 s | **0.70×** | 1.11× | **0.81×** |
+| tasks | 0.108 s | **0.67×** | **0.09×** | **0.10×** |
+| **geometric mean** | | **0.60×** | 1.01× | **0.23×** |
 
-All three were run on the same day with the same qiq 1.0.0 build, one
+All three were run on the same day with the same qiq 1.1.0 build, one
 after another. qiq's times are from the Go run; each ratio comes from its
 own run, which timed qiq again alongside the other language. PHP.md gives
 the PHP column the other way round, as how many times longer PHP takes
-(4.22× on average).
+(4.29× on average).
 
 The reports have every table, the memory used, what each benchmark
 exercises, how the versions differ and why each language is ahead where it

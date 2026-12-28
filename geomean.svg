@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="302" viewBox="0 0 680 302" role="img" aria-labelledby="title desc">
 <title id="title">Time relative to qiq, geometric mean over 22 benchmarks</title>
-<desc id="desc">Lower is faster. Rust 0.97×, qiq 1.00×, Go 1.66×, PHP + JIT 4.22×.</desc>
+<desc id="desc">Lower is faster. Rust 0.99×, qiq 1.00×, Go 1.67×, PHP + JIT 4.29×.</desc>
 <style>
   .surface { fill: #ffffff; }
   .qiq { fill: #257de0; }
@@ -39,17 +39,17 @@
 <line class="grid" x1="616.0" y1="70" x2="616.0" y2="240"/>
 <text class="tick" x="616.0" y="258" text-anchor="middle">5×</text>
 <text class="label" x="104" y="101.0" text-anchor="end">Rust</text>
-<path class="other" d="M116.0,84.0 H209.1 Q213.1,84.0 213.1,88.0 V104.0 Q213.1,108.0 209.1,108.0 H116.0 Z"><title>Rust: 0.97× qiq's time</title></path>
-<text class="value" x="221.1" y="101.0">0.97×</text>
+<path class="other" d="M116.0,84.0 H210.9 Q214.9,84.0 214.9,88.0 V104.0 Q214.9,108.0 210.9,108.0 H116.0 Z"><title>Rust: 0.99× qiq's time</title></path>
+<text class="value" x="222.9" y="101.0">0.99×</text>
 <text class="label strong" x="104" y="141.0" text-anchor="end">qiq</text>
 <path class="qiq" d="M116.0,124.0 H212.0 Q216.0,124.0 216.0,128.0 V144.0 Q216.0,148.0 212.0,148.0 H116.0 Z"><title>qiq: 1.00× qiq's time</title></path>
 <text class="value" x="224.0" y="141.0">1.00×</text>
 <text class="label" x="104" y="181.0" text-anchor="end">Go</text>
-<path class="other" d="M116.0,164.0 H278.0 Q282.0,164.0 282.0,168.0 V184.0 Q282.0,188.0 278.0,188.0 H116.0 Z"><title>Go: 1.66× qiq's time</title></path>
-<text class="value" x="290.0" y="181.0">1.66×</text>
+<path class="other" d="M116.0,164.0 H278.5 Q282.5,164.0 282.5,168.0 V184.0 Q282.5,188.0 278.5,188.0 H116.0 Z"><title>Go: 1.67× qiq's time</title></path>
+<text class="value" x="290.5" y="181.0">1.67×</text>
 <text class="label" x="104" y="221.0" text-anchor="end">PHP + JIT</text>
-<path class="other" d="M116.0,204.0 H534.0 Q538.0,204.0 538.0,208.0 V224.0 Q538.0,228.0 534.0,228.0 H116.0 Z"><title>PHP + JIT: 4.22× qiq's time</title></path>
-<text class="value" x="546.0" y="221.0">4.22×</text>
+<path class="other" d="M116.0,204.0 H541.1 Q545.1,204.0 545.1,208.0 V224.0 Q545.1,228.0 541.1,228.0 H116.0 Z"><title>PHP + JIT: 4.29× qiq's time</title></path>
+<text class="value" x="553.1" y="221.0">4.29×</text>
 <line class="axis" x1="116" y1="70" x2="116" y2="240"/>
-<text class="note" x="24" y="288">Each language timed in its own run alongside qiq: Go and Rust and PHP on 2026-12-26.</text>
+<text class="note" x="24" y="288">Each language timed in its own run alongside qiq: Go and Rust and PHP on 2026-12-28.</text>
 </svg>
