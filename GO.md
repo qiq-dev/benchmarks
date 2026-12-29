@@ -380,9 +380,10 @@ Between full runs, sort (1.04× → 1.14×) and tasks (5.19× → 6.55×, with G
 showed 1.00× for both changes.
 
 Executables, with qiq 1.1.0: qiq 67–150 KB (regex 809 KB, with PCRE2), Go
-2.3–3.9 MB. Compile: qiq 0.40–0.98 s per program; Go 0.05–0.25 s, but Go's
-build cache serves its standard library, so the compile times aren't
-comparable.
+2.3–3.9 MB. Compile, the median of three builds of each program: qiq
+0.43–0.94 s (fib to json); Go 0.12–0.16 s. Go's build cache serves its
+standard library, compiled already, while qiq optimizes its runtime with
+each program, so the compile times aren't comparable.
 
 ## Notes
 
